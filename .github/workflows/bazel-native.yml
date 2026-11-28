@@ -217,16 +217,7 @@ jobs:
           cp MODULE.bazel.lock artifacts/validation/yang/
           mkdir -p artifacts/validation/yang/go
           cp -L bazel-testlogs/goext/swsscommon_runtime_test/test.log bazel-testlogs/goext/swsscommon_runtime_test/test.xml artifacts/validation/yang/go/
-          cp \
-            bazel-bin/runtime_packages.json \
-            bazel-bin/dist/libswsscommon_sdk.tar \
-            bazel-bin/dist/libswsscommon_pkg.tar \
-            bazel-bin/dist/libswsscommon_pkg.debug_symbols.tar \
-            bazel-bin/dist/sonic-db-cli_pkg.tar \
-            bazel-bin/dist/sonic-db-cli_pkg.debug_symbols.tar \
-            bazel-bin/pyext/swsscommon_pkg.tar.gz \
-            bazel-bin/pyext/swsscommon_pkg.debug_symbols.tar \
-            artifacts/yang/
+          bash build-env/export-bazel-trixie.sh artifacts/yang $BAZEL_ARGS --//tools/bazel:yang_modules=True
 
       - name: Retain the AMD64 YANG test runtime
         if: inputs.arch == 'AMD64' && matrix.yang == 'enabled'
@@ -330,16 +321,7 @@ jobs:
           cp MODULE.bazel.lock artifacts/validation/no-yang/
           mkdir -p artifacts/validation/no-yang/go
           cp -L bazel-testlogs/goext/swsscommon_runtime_test/test.log bazel-testlogs/goext/swsscommon_runtime_test/test.xml artifacts/validation/no-yang/go/
-          cp \
-            bazel-bin/runtime_packages.json \
-            bazel-bin/dist/libswsscommon_sdk.tar \
-            bazel-bin/dist/libswsscommon_pkg.tar \
-            bazel-bin/dist/libswsscommon_pkg.debug_symbols.tar \
-            bazel-bin/dist/sonic-db-cli_pkg.tar \
-            bazel-bin/dist/sonic-db-cli_pkg.debug_symbols.tar \
-            bazel-bin/pyext/swsscommon_pkg.tar.gz \
-            bazel-bin/pyext/swsscommon_pkg.debug_symbols.tar \
-            artifacts/no-yang/
+          bash build-env/export-bazel-trixie.sh artifacts/no-yang $BAZEL_ARGS --//tools/bazel:yang_modules=False
 
       - name: Test the installed Common and CLI libraries
         shell: bash

@@ -34,6 +34,10 @@ parameters:
   type: boolean
   default: false
 
+- name: bazel_go_bindings_artifact
+  type: string
+  default: ''
+
 - name: debian_version
   type: string
   default: bullseye
@@ -41,6 +45,8 @@ parameters:
 jobs:
 - job:
   displayName: ${{ coalesce(parameters.display_name, parameters.arch) }}
+  ${{ if ne(parameters.bazel_go_bindings_artifact, '') }}:
+    dependsOn: BazelTrixie
   timeoutInMinutes: ${{ parameters.timeout }}
   variables:
     DIFF_COVER_CHECK_THRESHOLD: 80
@@ -125,10 +131,26 @@ jobs:
         # which gcovr 7 rejects.
         rm -f a-conftest.gcno a-conftest.gcda
         gcovr -r ./ -e ".*/swsscommon_wrap.cpp" -e=tests --exclude-unreachable-branches --exclude-throw-branches --gcov-ignore-parse-errors -x --xml-pretty  -o coverage.xml
-        make -C goext
+      displayName: "Run swss common unit tests"
+    - ${{ if ne(parameters.bazel_go_bindings_artifact, '') }}:
+      - download: current
+        artifact: ${{ parameters.bazel_go_bindings_artifact }}
+        patterns: go-bindings/*
+        displayName: "Download Bazel Go bindings from this build"
+      - bash: |
+          set -eu
+          install -m 0644 "$BINDINGS_DIR"/{swsscommon.go,swsscommon_wrap.cxx,swsscommon_wrap.h} goext/
+        env:
+          BINDINGS_DIR: $(Pipeline.Workspace)/${{ parameters.bazel_go_bindings_artifact }}/go-bindings
+        displayName: "Install Bazel-generated Go bindings for testing"
+    - ${{ else }}:
+      - script: make -C goext
+        displayName: "Generate Go bindings"
+    - script: |
+        set -ex
         redis-cli FLUSHALL
         make -C goext check
-      displayName: "Run swss common unit tests"
+      displayName: "Test Go bindings against installed Debian packages"
     - task: PublishTestResults@2
       condition: succeededOrFailed()
       inputs:

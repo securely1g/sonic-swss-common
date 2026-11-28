@@ -71,6 +71,8 @@ stages:
       run_unit_test: true
       archive_gcov: true
       debian_version: ${{ parameters.debian_version }}
+      ${{ if eq(parameters.debian_version, 'trixie') }}:
+        bazel_go_bindings_artifact: sonic-swss-common-bazel-trixie-amd64
 
   # The sonic-sairedis, sonic-swss and docker-sonic-vs stages below build and
   # test on bookworm.

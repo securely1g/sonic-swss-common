@@ -33,9 +33,25 @@ PYTHONPATH=$(Build.SourcesDirectory)/ci python3 -m buildenv_setup \
 ./build-env/build.sh
 ```
 
-`buildenv_setup` installs the apt/pip packages, downloads + installs the upstream
-libyang DEBs and sonic-yang wheels, and runs the redis / yang-models post-install
-hooks. Then `build.sh` builds the package.
+`buildenv_setup` installs the apt/pip packages, upstream libyang DEBs and
+sonic-yang wheels. Then `build.sh` builds the DEBs. The unit-test job configures
+the SONiC Redis socket after the Rust tests.
+
+### Bazel artifacts on Azure (phase 1)
+
+The **Bazel amd64/trixie** job publishes the Azure Pipeline artifact
+`sonic-swss-common-bazel-trixie-amd64`. It contains a runtime archive and a
+matching debug-symbol archive for each of the C++ library, `sonic-db-cli`, and
+Python bindings. It also contains `libswsscommon_sdk.tar` and
+`runtime_packages.json`. The three SWIG outputs under `go-bindings/` are
+`swsscommon.go`, `swsscommon_wrap.cxx`, and `swsscommon_wrap.h`.
+
+The AMD64 Trixie unit-test job copies those three files into `goext/` and
+runs the existing Redis-backed Go tests against the library and headers
+installed from the DEBs built by `build.sh`. The Python tests also use the
+installed `python3-swsscommon` DEB. Downstream Sairedis, SWSS and VS image
+jobs consume the Bookworm DEBs, and the VS test host consumes the Ubuntu 22.04
+DEBs.
 
 ## Local development
 
